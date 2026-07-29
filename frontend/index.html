@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>waydroid·web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12151A;
+    --panel: #1B1F27;
+    --panel-raised: #21262F;
+    --border: #2A2F3A;
+    --amber: #E8A33D;
+    --green: #8BC34A;
+    --red: #E0645A;
+    --text: #E7E5E0;
+    --text-muted: #8A8F98;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 28px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg, var(--panel-raised), var(--bg));
+  }
+  .brand{
+    font-family:var(--mono);
+    font-weight:700;
+    letter-spacing:0.12em;
+    font-size:16px;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .brand span{color:var(--amber);}
+  .status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  .led{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--text-muted);
+    box-shadow:0 0 0 3px rgba(255,255,255,0.03);
+    transition:background .3s, box-shadow .3s;
+  }
+  .led.on{background:var(--green); box-shadow:0 0 8px var(--green);}
+  .led.off{background:var(--red); box-shadow:0 0 8px var(--red);}
+
+  main{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 340px;
+    gap:24px;
+    padding:24px 28px 40px;
+    max-width:1280px;
+    margin:0 auto;
+  }
+  @media (max-width: 880px){
+    main{grid-template-columns:1fr;}
+  }
+
+  .viewport-frame{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+  }
+  .viewport-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:14px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .bezel{
+    background:#000;
+    border-radius:10px;
+    border:10px solid #05070A;
+    overflow:hidden;
+    aspect-ratio: 9 / 16;
+    max-height:72vh;
+    margin:0 auto;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .bezel canvas, .bezel > div{
+    width:100% !important;
+    height:100% !important;
+  }
+  .bezel .placeholder{
+    color:var(--text-muted);
+    font-family:var(--mono);
+    font-size:12px;
+    text-align:center;
+    padding:20px;
+    line-height:1.6;
+  }
+  .conn-form{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+  .conn-form input{
+    flex:1;
+    background:var(--panel-raised);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    padding:10px 12px;
+    font-family:var(--mono);
+    font-size:13px;
+  }
+
+  aside{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .rack{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+  }
+  .rack h2{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin:0 0 14px;
+  }
+
+  .install-slot{
+    border:1.5px dashed var(--border);
+    border-radius:12px;
+    padding:16px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .install-slot:hover, .install-slot.drag{
+    border-color:var(--amber);
+    background:rgba(232,163,61,0.06);
+  }
+  .install-slot p{
+    margin:0;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .install-slot input{display:none;}
+  .install-progress{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--amber);
+    margin-top:8px;
+    min-height:14px;
+  }
+
+  .app-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:16px;
+    max-height:420px;
+    overflow-y:auto;
+  }
+  .app-slot{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel-raised);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .app-slot .led{flex-shrink:0;}
+  .app-info{flex:1; min-width:0;}
+  .app-name{
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .app-pkg{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .app-actions{display:flex; gap:6px;}
+  .icon-btn{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    border-radius:6px;
+    width:28px;height:28px;
+    cursor:pointer;
+    font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .2s, color .2s;
+  }
+  .icon-btn:hover{border-color:var(--amber); color:var(--amber);}
+  .icon-btn.danger:hover{border-color:var(--red); color:var(--red);}
+
+  .empty-note{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-muted);
+    text-align:center;
+    padding:20px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">waydroid<span>·</span>web</div>
+  <div class="status">
+    <span class="led off" id="conn-led"></span>
+    <span id="conn-label">desconectado</span>
+  </div>
+</header>
+
+<main>
+  <section class="viewport-frame">
+    <div class="viewport-label">
+      <span>PANTALLA</span>
+      <span id="viewport-size">—</span>
+    </div>
+    <div class="bezel" id="bezel">
+      <div class="placeholder" id="placeholder">
+        Conectate al servidor VNC de wayvnc<br>para ver la pantalla de Waydroid.
+      </div>
+    </div>
+    <div class="conn-form">
+      <input id="vnc-host" type="text" placeholder="host:puerto (ej: localhost:6080)" value="localhost:6080">
+      <button class="icon-btn" id="vnc-connect" style="width:auto;padding:0 16px;">Conectar</button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="rack">
+      <h2>Instalar APK</h2>
+      <label class="install-slot" id="install-slot" for="apk-input">
+        <p>Arrastrá una .apk acá<br>o hacé click para elegir el archivo</p>
+        <input type="file" id="apk-input" accept=".apk">
+      </label>
+      <div class="install-progress" id="install-progress"></div>
+    </div>
+
+    <div class="rack">
+      <h2>Apps instaladas</h2>
+      <div class="app-list" id="app-list">
+        <div class="empty-note">Cargando…</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script type="module">
+import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc@1.4.0/lib/rfb.js';
+
+const connLed = document.getElementById('conn-led');
+const connLabel = document.getElementById('conn-label');
+const bezel = document.getElementById('bezel');
+const placeholder = document.getElementById('placeholder');
+const vncHostInput = document.getElementById('vnc-host');
+const vncConnectBtn = document.getElementById('vnc-connect');
+const viewportSize = document.getElementById('viewport-size');
+
+let rfb = null;
+
+function setConn(state){
+  connLed.className = 'led ' + (state === 'on' ? 'on' : state === 'off' ? 'off' : '');
+  connLabel.textContent = state === 'on' ? 'conectado' : state === 'off' ? 'error de conexión' : 'conectando…';
+}
+
+vncConnectBtn.addEventListener('click', () => {
+  if (rfb) { rfb.disconnect(); rfb = null; }
+  placeholder.style.display = 'none';
+  bezel.innerHTML = '';
+  const host = vncHostInput.value.trim();
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  // Nota: wayvnc habla el protocolo VNC "crudo" sobre TCP; este cliente
+  // necesita websocket, por eso se conecta al puente websockify (ver README),
+  // no directamente al puerto de wayvnc.
+  const url = `${proto}://${host}`;
+  setConn('connecting');
+  try{
+    rfb = new RFB(bezel, url);
+    rfb.addEventListener('connect', () => {
+      setConn('on');
+      viewportSize.textContent = 'en vivo';
+    });
+    rfb.addEventListener('disconnect', () => {
+      setConn('off');
+      viewportSize.textContent = '—';
+    });
+  }catch(e){
+    setConn('off');
+    console.error(e);
+  }
+});
+
+// --- Instalar APK ---
+const apkInput = document.getElementById('apk-input');
+const installSlot = document.getElementById('install-slot');
+const installProgress = document.getElementById('install-progress');
+
+['dragenter','dragover'].forEach(ev =>
+  installSlot.addEventListener(ev, e => { e.preventDefault(); installSlot.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev =>
+  installSlot.addEventListener(ev, e => { e.preventDefault(); installSlot.classList.remove('drag'); }));
+installSlot.addEventListener('drop', e => {
+  const file = e.dataTransfer.files[0];
+  if (file) installApk(file);
+});
+apkInput.addEventListener('change', () => {
+  if (apkInput.files[0]) installApk(apkInput.files[0]);
+});
+
+async function installApk(file){
+  installProgress.textContent = `Instalando ${file.name}…`;
+  const form = new FormData();
+  form.append('apk', file);
+  try{
+    const res = await fetch('/api/apps/install', { method:'POST', body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error desconocido');
+    installProgress.textContent = `${file.name} instalada.`;
+    loadApps();
+  }catch(e){
+    installProgress.textContent = `Error: ${e.message}`;
+  }
+}
+
+// --- Listar / lanzar / desinstalar apps ---
+const appList = document.getElementById('app-list');
+
+async function loadApps(){
+  try{
+    const res = await fetch('/api/apps');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error listando apps');
+    renderApps(data.apps || []);
+  }catch(e){
+    appList.innerHTML = `<div class="empty-note">${e.message}</div>`;
+  }
+}
+
+function renderApps(apps){
+  if (!apps.length){
+    appList.innerHTML = '<div class="empty-note">No hay apps instaladas todavía.</div>';
+    return;
+  }
+  appList.innerHTML = '';
+  for (const a of apps){
+    const name = a.name || a.package || 'app';
+    const pkg = a.package || '';
+    const row = document.createElement('div');
+    row.className = 'app-slot';
+    row.innerHTML = `
+      <span class="led on"></span>
+      <div class="app-info">
+        <div class="app-name">${name}</div>
+        <div class="app-pkg">${pkg}</div>
+      </div>
+      <div class="app-actions">
+        <button class="icon-btn" title="Lanzar">▶</button>
+        <button class="icon-btn danger" title="Desinstalar">✕</button>
+      </div>`;
+    row.querySelector('[title="Lanzar"]').addEventListener('click', () => launchApp(pkg));
+    row.querySelector('[title="Desinstalar"]').addEventListener('click', () => removeApp(pkg));
+    appList.appendChild(row);
+  }
+}
+
+async function launchApp(pkg){
+  await fetch('/api/apps/launch', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ package: pkg })
+  });
+}
+
+async function removeApp(pkg){
+  if (!confirm(`¿Desinstalar ${pkg}?`)) return;
+  await fetch('/api/apps/remove', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ package: pkg })
+  });
+  loadApps();
+}
+
+loadApps();
+</script>
+</body>
+</html>
